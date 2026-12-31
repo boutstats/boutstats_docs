@@ -34,5 +34,7 @@
 | [DATA_CONTRACT](docs/DATA_CONTRACT.md) | Канонический контракт схватки (PROPOSED) |
 | [BOUT-001](docs/tasks/BOUT-001.md) | Исследование данных |
 | [BOUT-002](docs/tasks/BOUT-002.md) | Контракт данных и нормализация |
+| [RATING_ENGINE_CONTRACT](docs/RATING_ENGINE_CONTRACT.md) | Предварительный контракт внешнего рейтингового ядра (PROPOSED) |
+| [BOUT-004](docs/tasks/BOUT-004.md) | Контракт интеграции рейтингового ядра |
 
 Исходники tz_boutstats.com.docx и MWHR_v1_1_model.pdf остаются в разрешённом закрытом контексте владельца; в архив не включены. Markdown не отменяет исходные документы. Математическое ядро реализует другой разработчик; AI-агенты его не проектируют и не валидируют. Railway, production БД и доступ к источнику не проверены.
