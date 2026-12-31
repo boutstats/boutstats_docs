@@ -31,6 +31,8 @@
 | [GITHUB_WORKFLOW](docs/GITHUB_WORKFLOW.md) | Ручной GitHub-процесс |
 | [REPORT_TEMPLATE](docs/REPORT_TEMPLATE.md) | Шаблон отчёта |
 | [BOUT-000](docs/tasks/BOUT-000.md) | Проверка процесса |
+| [DATA_CONTRACT](docs/DATA_CONTRACT.md) | Канонический контракт схватки (PROPOSED) |
 | [BOUT-001](docs/tasks/BOUT-001.md) | Исследование данных |
+| [BOUT-002](docs/tasks/BOUT-002.md) | Контракт данных и нормализация |
 
 Исходники tz_boutstats.com.docx и MWHR_v1_1_model.pdf остаются в разрешённом закрытом контексте владельца; в архив не включены. Markdown не отменяет исходные документы. Математическое ядро реализует другой разработчик; AI-агенты его не проектируют и не валидируют. Railway, production БД и доступ к источнику не проверены.
