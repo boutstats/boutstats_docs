@@ -36,7 +36,10 @@
 | [BOUT-002](docs/tasks/BOUT-002.md) | Контракт данных и нормализация |
 | [RATING_ENGINE_CONTRACT](docs/RATING_ENGINE_CONTRACT.md) | Предварительный контракт внешнего рейтингового ядра (PROPOSED) |
 | [BOUT-003](docs/tasks/BOUT-003.md) | Проверка источника USA Wrestling и план пилота |
+| [BOUT-003.1](docs/tasks/BOUT-003.1.md) | Изолированный адаптер каталога USA Wrestling |
 | [BOUT-004](docs/tasks/BOUT-004.md) | Контракт интеграции рейтингового ядра |
+| [TOURNAMENT_CATALOG_STORAGE](docs/TOURNAMENT_CATALOG_STORAGE.md) | Предложение слоя наблюдений каталога и synthetic API (PROPOSED) |
+| [BOUT-003.2](docs/tasks/BOUT-003.2.md) | Хранение наблюдений каталога и синтетический API чтения |
 
 
 Исходники tz_boutstats.com.docx и MWHR_v1_1_model.pdf остаются в разрешённом закрытом контексте владельца; в архив не включены. Markdown не отменяет исходные документы. Математическое ядро реализует другой разработчик; AI-агенты его не проектируют и не валидируют. Railway и production БД не проверялись в BOUT-003. Публичные HTML-страницы источника описаны в отчёте BOUT-003; разрешение на сбор, хранение и публикацию не подтверждено.

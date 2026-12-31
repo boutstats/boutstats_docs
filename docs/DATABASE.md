@@ -16,6 +16,7 @@ PostgreSQL на Railway; одна production база для проекта. О�
 | TournamentSeries | id, name, normalized_name, discipline, state, prestige (только аналитика), description | серия |
 | Tournament | id, series_id?, name, normalized_name, discipline, dates, state, season, status, type, organizer, ссылки | фактическое событие |
 | ExternalTournamentIdentity | source, key, tournament_id | сопоставление турниров |
+| CatalogObservation / Conflict / Run | dataKind, source, candidate ID, метаданные каталога, provenance, конфликт | PROPOSED слой наблюдений BOUT-003.2; не подтверждённый Tournament и не текущая Prisma-схема |
 | Division / WeightClass | канонический code, label, discipline, исходные aliases | фильтры/нормализация |
 | Match | id, event_date, tournament_id?, athlete_a/b, winner?, outcome, method, discipline, division, weight, status | первичный факт; только валидные записи входят в ядро |
 | MatchSource / Revision | match_id, source, external_key?, доступность результата, version, provenance, reason | повторное получение и аудит исправлений |
@@ -48,6 +49,14 @@ PostgreSQL на Railway; одна production база для проекта. О�
 ## Граница математических результатов (D-017)
 
 Разработка и математическая проверка рейтингового ядра — у отдельного разработчика (D-017); агенты занимаются только технической интеграцией. Не реализовывать даже временный Elo/WHR/MWHR; до передачи ядра использовать статические синтетические ответы. Сущности RatingRun, RatingHistory, CurrentRating и публикация предназначены для хранения версионированных результатов, а не вычисления R/RD в Prisma/SQL. Поля и типы, включая nullable и дополнительные diagnostics, уточнить по контракту отдельного разработчика; не домысливать значения.
+
+## Наблюдения каталога турниров (PROPOSED, BOUT-003.2)
+
+Каталог не даёт дисциплину, а `Tournament.disciplineId` обязателен. Устойчивость
+внешнего Event ID не подтверждена (D-012 OPEN). Поэтому наблюдение каталога
+предлагается хранить отдельно от подтверждённого `Tournament`, в той же
+PostgreSQL. Подробности и предлагаемые модели: [TOURNAMENT_CATALOG_STORAGE.md](TOURNAMENT_CATALOG_STORAGE.md).
+Действующая Prisma-схема этим предложением не изменяется.
 
 ## Необходимо перед SQL
 
