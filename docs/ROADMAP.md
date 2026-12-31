@@ -39,7 +39,7 @@
 | 31.12.2026 / BOUT-003 | Docs research | 1 | Карта публичного HTML, BLOCKED для импорта | Нет API, нет athlete/bout ID, права неясны | Запросить разрешение; не собирать данные до решения владельца |
 | 31.12.2026 / BOUT-003.1 | Backend catalog adapter | review + fix | Изолированный DTO каталога на синтетике | Live HTML и устойчивость ID не проверены | Не писать наблюдения в Tournament до дисциплины и D-012 |
 | 31.12.2026 / BOUT-004 | Docs + backend rating contract | review + fix | Proposed contract, mock validation, publication hold | Ядро не передано | Не публиковать mock как рейтинг |
-| 31.12.2026 / BOUT-003.2 | Backend + docs catalog persistence | 1 | Отдельный слой наблюдений и synthetic read API | Prisma не менялась; production storage не реализован | Согласовать схему до любой миграции |
+| 31.12.2026 / BOUT-003.2 | Backend + docs catalog persistence | review + fix | Отдельный слой наблюдений и synthetic read API | Prisma не менялась; production storage не реализован | Согласовать схему до любой миграции |
 
 Текущий технический этап — BOUT-003.2: слой наблюдений каталога и синтетический API. Реальный пилот не начинается, пока владелец отдельно не согласует объём и допустимость источника. Контракт внешнего ядра и продуктовый MVP не подменяют решение D-005/D-012.
 
