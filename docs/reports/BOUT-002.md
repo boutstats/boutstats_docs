@@ -4,36 +4,35 @@
 - ID: BOUT-002
 - Статус: READY_FOR_REVIEW
 - Дата: 31.12.2026
-- Task MD / Issue (ссылка): [docs/tasks/BOUT-002.md](../tasks/BOUT-002.md). Issue docs: https://github.com/boutstats/boutstats_docs/issues/2. Issue backend: https://github.com/boutstats/boutstats_backend/issues/6.
-- Версия контекста: исходная `origin/main` `a2b2ce10f77850a54fb1aae52119ae7103c313b3`. Прочитаны README, AGENTS.md, PROJECT_CONTEXT.md, DECISIONS.md, GITHUB_WORKFLOW.md, DATA_SOURCES.md, DATABASE.md, ARCHITECTURE.md, REQUIREMENTS.md, QA.md, REPORT_TEMPLATE.md, BOUT-001.md.
+- Task MD / Issue (ссылка): [docs/tasks/BOUT-002.md](../tasks/BOUT-002.md). Issue docs: https://github.com/boutstats/boutstats_docs/issues/2. Issue backend: https://github.com/boutstats/boutstats_backend/issues/6. Docs PR: https://github.com/boutstats/boutstats_docs/pull/3. Backend PR: https://github.com/boutstats/boutstats_backend/pull/7. Reviewed SHA docs: `75cb3da8330e338d2b1f11732da304d1acf4e25d`. Reviewed SHA backend: `64776d9451cdf7165092127241e25b179b844d6e`.
+- Версия контекста: исходная `origin/main` `a2b2ce10f77850a54fb1aae52119ae7103c313b3`. Прочитаны README, AGENTS.md, PROJECT_CONTEXT.md, DECISIONS.md, GITHUB_WORKFLOW.md, DATA_CONTRACT.md, BOUT-002.md, QA.md, REPORT_TEMPLATE.md.
 - Целевой репозиторий (frontend/backend/docs; для cross-repo — все): docs и backend.
 - Base commit / ветка: `a2b2ce10f77850a54fb1aae52119ae7103c313b3`, `main`. Рабочая ветка: `task/bout-002-data-contract`.
 
 ## Результат
-- Цель и выполненная работа: добавлены спецификация BOUT-002 и проект канонического контракта `0.1.0-proposed`. Предложенные правила оставлены в статусе PROPOSED. Поля USA Wrestling помечены UNKNOWN. Исходный отчёт исследования BOUT-001 недоступен и это явно указано.
+- Цель и выполненная работа: синхронизирован PROPOSED-контракт с исправлениями review. Добавлены правила идентификации победителя, конфликта идентичности схватки, канонического `contentHash`, целостности ImportRun и строгой валидации. Пример Validated приведён к обязательным полям контракта. Предложенные правила оставлены в статусе PROPOSED. Поля USA Wrestling помечены UNKNOWN.
 - Изменённые файлы и причины:
-  - `docs/tasks/BOUT-002.md` — спецификация задачи.
-  - `docs/DATA_CONTRACT.md` — проект контракта, слои, поля, идентичность, Prisma mapping, предложения схемы, OPEN-решения.
-  - `docs/DATA_SOURCES.md` — ссылка на PROPOSED-контракт без изменения статуса D-005.
-  - `README.md` — ссылки на DATA_CONTRACT и BOUT-002.
+  - `docs/DATA_CONTRACT.md` — синхронизация типов, правил идентичности, hash, ImportRun, валидации, Prisma mapping и полного синтетического примера Validated.
   - `docs/reports/BOUT-002.md` — этот отчёт.
-- Вне scope: код приложений, Prisma, frontend, ACCEPTED-решения, реальный источник, математическое ядро.
+- Вне scope: код приложений, Prisma, frontend, ACCEPTED-решения, реальный источник, математическое ядро. Спецификация `docs/tasks/BOUT-002.md` не переписывалась.
 
 ## Критерии приёмки
 | Критерий | Статус (pass/fail/not-run) | Доказательство |
 |---|---|---|
-| Спецификация BOUT-002 добавлена | pass | `docs/tasks/BOUT-002.md` |
+| Спецификация BOUT-002 сохранена | pass | `docs/tasks/BOUT-002.md` |
 | Проект контракта версионирован и помечен PROPOSED | pass | `docs/DATA_CONTRACT.md` |
-| UNKNOWN отделены от подтверждённых синтетических полей | pass | таблица полей DATA_CONTRACT.md |
+| UNKNOWN отделены от подтверждённых синтетических полей | pass | таблица полей DATA_CONTRACT.md; HTML-атрибуты pipeline названы синтетическими |
 | Предложенные решения не отмечены ACCEPTED | pass | D-005/D-006/D-012 остаются OPEN |
-| Относительные ссылки новых документов разрешаются | pass | BOUT-001.md, DATA_CONTRACT.md, DATA_SOURCES.md существуют |
+| Пример Validated соответствует обязательным полям | pass | полный JSON-пример в DATA_CONTRACT.md |
+| Относительные ссылки документов разрешаются | pass | BOUT-001.md, DATA_CONTRACT.md, BOUT-002.md существуют |
 
 ## Проверки
 | Команда | Результат | Ограничения |
 |---|---|---|
-| Сверка `origin/main` docs | `a2b2ce10f77850a54fb1aae52119ae7103c313b3` | локальный clone до работы был на другой ветке и обновлён до main |
-| Наличие `docs/tasks/BOUT-001.md`, `docs/DATA_CONTRACT.md` | файлы существуют | внешние GitHub URL в этом проходе повторно не открывались после записи |
-| Поиск ACCEPTED в новых docs | только формулировки «не ACCEPTED» | не смысловой аудит всего комплекта |
+| Сверка reviewed SHA docs | `75cb3da8330e338d2b1f11732da304d1acf4e25d` | новый head SHA фиксируется после push |
+| Наличие `docs/tasks/BOUT-001.md`, `docs/DATA_CONTRACT.md`, `docs/tasks/BOUT-002.md` | файлы существуют | внешние GitHub URL после записи отчёта повторно не открывались |
+| Поиск ACCEPTED в DATA_CONTRACT.md | только формулировка «не является ACCEPTED» | не смысловой аудит всего комплекта |
+| Статусы PROPOSED / OPEN / UNKNOWN | сохранены | правила review не объявлены принятыми решениями владельца |
 | Backend tests | выполняются в backend repo | этот отчёт не заменяет технический отчёт backend |
 
 ## Зависимости / интеграция (если применимо)
@@ -42,6 +41,7 @@
 
 ## Риски и follow-up
 - Контракт нельзя считать подтверждённой моделью USA Wrestling.
+- Правило `winnerExternalId` и обязательность внешних ID остаются PROPOSED до решения владельца (D-012 OPEN).
 - Следующий шаг: владелец передаёт docs PR и backend PR в ChatGPT. Merge только после отдельного решения.
 
 ## Передача

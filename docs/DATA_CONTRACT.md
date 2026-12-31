@@ -32,46 +32,57 @@
 | externalBoutId | string | обязательно | да | без ID нет стабильной идентичности | MatchRevision.externalKey | UNKNOWN |
 | tournamentName | string | обязательно | да | непустая строка | Tournament.name | UNKNOWN |
 | tournamentExternalId | string | опционально | да | если нет — не строить ложный уникальный ключ по имени | ExternalTournamentIdentity.sourceKey | UNKNOWN |
-| eventDate | ISO date `YYYY-MM-DD` | обязательно | да | отсутствие или иной формат → карантин | Match.eventDate | UNKNOWN |
-| discipline | string | обязательно | да | только известный alias предложенного словаря; иначе карантин | Discipline.code | UNKNOWN |
+| eventDate | ISO date `YYYY-MM-DD` | обязательно | да | отсутствие, иной формат или календарно несуществующая дата → карантин; дата не исправляется скрыто | Match.eventDate | UNKNOWN |
+| discipline | string | обязательно | да | только собственный ключ предложенного словаря alias; унаследованные свойства Object и неизвестный alias → карантин | Discipline.code | UNKNOWN |
 | ageDivision | string | обязательно | да | отсутствие категории → карантин | Division.code | UNKNOWN |
-| weightClass | object `{raw,value,unit}` | обязательно | да | единица должна быть явной `lb`/`kg`; голое число не получает единицу догадкой | WeightClass.code | UNKNOWN |
+| weightClass | object `{raw,value,unit}` | обязательно | да | единица должна быть явной `lb`/`kg`; голое число не получает единицу догадкой; `value` должен быть конечным числом `> 0`. Спортивные диапазоны веса не вводятся | WeightClass.code | UNKNOWN |
 | athleteA/B displayName | string | обязательно | да | непустая строка; не ключ идентичности | Athlete.givenName/familyName | UNKNOWN |
 | athleteA/B externalId | string | обязательно в `0.1.0-proposed` | да | без ID запись в карантине; имя не используется для merge | ExternalAthleteIdentity.sourceKey | UNKNOWN |
 | athleteA/B club | string | опционально | да | наблюдение клуба, не идентичность спортсмена | Club.name, AthleteClub | UNKNOWN |
-| winnerName | string | обязательно | да | должен совпасть с одним из участников | Match.winnerAthleteId | UNKNOWN |
+| winnerName | string | обязательно, если нет `winnerExternalId` | да | имя допускается только если оно однозначно совпадает ровно с одним участником | Match.winnerAthleteId | UNKNOWN |
+| winnerExternalId | string | обязательно в Validated после разрешения победителя | да | если ID доступен, победитель определяется по устойчивому ID участника; иначе см. правило имени | ExternalAthleteIdentity.sourceKey → Match.winnerAthleteId | UNKNOWN |
+| winnerIdentityKey | string | обязательно | н/п | `source::athlete::winnerExternalId` после однозначного разрешения | нет отдельной колонки; соответствует Match.winnerAthleteId | поле контракта |
 | outcome | string | опционально | да | неизвестный ярлык → карантин; словарь OPEN (D-006) | Match.outcome | UNKNOWN |
 | method | string | обязательно в `0.1.0-proposed` | да | неизвестный способ → карантин, значение не переписывается | Match.method | UNKNOWN |
-| sourceUrl | string | обязательно | да | ссылка на страницу/ресурс наблюдения | Tournament.sourceUrl / MatchRevision.provenance | UNKNOWN |
-| resultAvailableAt | ISO datetime | опционально | да | если неизвестно — `null`; дату события молча не копировать | MatchRevision.availableAt | UNKNOWN |
-| retrievedAt | ISO datetime | обязательно | да | время получения наблюдения | нет отдельной колонки; близко ImportRun.startedAt | поле ingestion |
-| recordVersion | integer | после сохранения | н/п | 1 при первой вставке, +1 при исправлении | MatchRevision.version | поле хранения |
-| importRunId | string | обязательно | да | идентификатор запуска импорта | ImportRun.id | поле ingestion |
+| sourceUrl | string | обязательно | да | абсолютный `http`/`https` URL; иначе карантин | Tournament.sourceUrl / MatchRevision.provenance | UNKNOWN |
+| resultAvailableAt | ISO datetime | опционально | да | если неизвестно — `null`; календарно несуществующая дата/время → карантин, без скрытого сдвига; дату события молча не копировать | MatchRevision.availableAt | UNKNOWN |
+| retrievedAt | ISO datetime | обязательно | да | время получения наблюдения; календарно несуществующее значение недопустимо | нет отдельной колонки; близко ImportRun.startedAt | поле ingestion |
+| recordVersion | integer | после сохранения | н/п | 1 при первой вставке, +1 при исправлении результата | MatchRevision.version | поле хранения |
+| importRunId | string | обязательно | да | принятая запись импортируется только в существующий активный ImportRun того же `source` | ImportRun.id | поле ingestion |
 | rawPayload | object | обязательно | нет | исходные значения без нормализации | нет | зависит от адаптера |
-| contentHash | sha256 | после нормализации | н/п | включает результат; не является ключом идентичности | нет | поле контроля исправлений |
+| contentHash | sha256 | после нормализации | н/п | канонические значения результата; RAW-представление, URL, клубы, `retrievedAt` и `importRunId` не входят | нет | поле контроля исправлений |
 | identityKey | string | обязательно | н/п | `source::bout::externalBoutId` | нет устойчивого уникального ключа Match | зависит от externalBoutId |
 
 Текущий синтетический extractor BOUT-001.1 подтверждает только локальные HTML-поля: `data-bout-id`, tournament, event date, athlete names, clubs, `data-athlete-*-id`, winner, method, weight. В этих fixtures нет discipline, age division, tournament external ID, outcome, единиц веса и resultAvailableAt. Поэтому текущая строка Synthetic demo не проходит Validated-слой нового контракта и должна быть явно дополнена либо отправлена в карантин. Demo при этом не переписывается.
+
+Отдельные HTML-fixtures канонического pipeline явно синтетические и добавляют только демонстрационные атрибуты `data-tournament-id`, `data-discipline`, `data-age-division`, `data-winner-id`, `data-outcome` и единицу веса. Эти атрибуты не описывают структуру USA Wrestling.
 
 ## Идентичность и качество
 
 | Сценарий | Правило `0.1.0-proposed` |
 |---|---|
 | Повтор той же схватки | Тот же `identityKey` и тот же `contentHash` → duplicate, новая схватка не создаётся |
-| Исправлен победитель или способ | Тот же `identityKey`, другой hash → revision, version + 1 |
+| Исправлен победитель или способ | Тот же `identityKey`, те же ID участников, другой hash → revision, version + 1 |
+| Тот же `externalBoutId`, другие ID участников | Конфликт идентичности схватки → Quarantine; принятая запись сохраняется |
 | Два спортсмена с одним именем и разными source ID | Две идентичности |
+| Победитель указан через `winnerExternalId` | Сопоставление только с участником того же ID |
+| Победитель указан только именем | Принимается, только если имя совпадает ровно с одним участником; иначе Quarantine |
 | Одно имя без source ID | Карантин; merge по имени запрещён |
-| Тот же athlete source ID и новый клуб | Та же идентичность; клуб — новое наблюдение AthleteClub |
+| Тот же athlete source ID и новый клуб | Та же идентичность; клуб — новое наблюдение AthleteClub и не создаёт версию результата |
 | Нет externalBoutId | Карантин; ложная уникальность не создаётся |
 | Нет даты, победителя или категории | Карантин |
 | Победитель не участник | Карантин |
 | Неизвестная дисциплина или способ | Карантин, исходный ярлык сохраняется |
 | `106`, `106 lb`, `48 kg` | Единица не угадывается; голое число → карантин до решения о единицах |
+| `106 lb` и `106 lbs` | Эквивалентные канонические значения; RAW сохраняется отдельно и не создаёт новую версию |
+| `0 lb` или бесконечное числовое значение веса | Карантин; спортивный диапазон веса не вводится |
+| Некорректный `sourceUrl` | Карантин |
+| Календарно несуществующая дата | Карантин; значение не сдвигается на существующую дату |
 | Неизвестная дата доступности | `resultAvailableAt = null` |
 
 Словари дисциплин, возрастов, способов и исходов в реализации — технические alias для синтетики. Они не утверждают словарь USA Wrestling и не закрывают D-001/D-006.
 
-Идентичность схватки: `(source, externalBoutId)`. Победитель, способ, клубы и hash в ключ не входят.
+Идентичность схватки: `(source, externalBoutId)`. Победитель, способ, клубы и hash в ключ не входят. Идентификаторы участников проверяются отдельно: их изменение при том же `externalBoutId` считается конфликтом идентичности, а не исправлением результата.
 
 Идентичность спортсмена: `(source, athleteExternalId)`, если ID есть. Иначе карантин.
 
@@ -80,11 +91,16 @@
 ## Еженедельный повторный импорт
 
 - Новый `importRunId` на каждый запуск.
+- Принятая запись импортируется только при существующем активном ImportRun; `source` записи должен совпадать с `source` запуска.
 - Уже сохранённая идентичность при том же содержимом даёт duplicate.
 - Новая идентичность даёт insert.
-- Изменённый результат даёт correction и новую версию.
+- Изменённый результат при тех же участниках даёт correction и новую версию.
+- Конфликт идентификаторов участников при том же `externalBoutId` даёт Quarantine и не перезаписывает принятую запись.
+- `ImportSummary` пакета совпадает с приращением счётчиков соответствующего ImportRun.
 - После ошибки запуск можно повторить: уже записанные идентичности не дублируются.
 - RAW и provenance сохраняются даже для карантина.
+
+`contentHash` строится по каноническим значениям: source, externalBoutId, турнир, дата, дисциплина, возраст, `weightClass.value`/`unit`, identityKey участников, identityKey победителя, outcome, method, resultAvailableAt. В hash не входят RAW-строка веса, `sourceUrl`, клубы, отображаемые имена, `retrievedAt` и `importRunId`.
 
 ## Соответствие Prisma
 
@@ -103,7 +119,7 @@
 | athlete name | Athlete | givenName, familyName | нет displayName |
 | athlete externalId | ExternalAthleteIdentity | sourceKey | unique (source, sourceKey) |
 | club | Club, AthleteClub | name | Club.name не unique |
-| winner | Match | winnerAthleteId | результат, не идентичность |
+| winnerName / winnerExternalId | Match / ExternalAthleteIdentity | winnerAthleteId / sourceKey | результат, не идентичность схватки; предпочтителен устойчивый ID участника |
 | outcome / method | Match | outcome, method | |
 | sourceUrl | Tournament, MatchRevision | sourceUrl, provenance | |
 | resultAvailableAt | MatchRevision | availableAt | |
@@ -142,23 +158,50 @@
 
 ## Синтетический пример Validated
 
-Вымышленные данные, не запись USA Wrestling:
+Вымышленные данные, не запись USA Wrestling. Пример полный относительно обязательных полей Validated `0.1.0-proposed`; `contentHash` показан как вычисляемое поле и в документации не фиксируется заранее.
 
 ```json
 {
   "contractVersion": "0.1.0-proposed",
   "source": "synthetic-usaw-results",
   "externalBoutId": "SYN-CAN-001",
+  "identityKey": "synthetic-usaw-results::bout::SYN-CAN-001",
   "tournamentName": "Synthetic Canonical Open",
   "tournamentExternalId": "SYN-TOUR-001",
+  "tournamentIdentityKey": "synthetic-usaw-results::tournament::SYN-TOUR-001",
   "eventDate": "2026-01-10",
   "discipline": "folkstyle",
   "ageDivision": "u16",
   "weightClass": { "raw": "106 lb", "value": 106, "unit": "lb" },
-  "athleteA": { "displayName": "Alex Rivera", "externalId": "SYN-ATH-001", "clubName": "North Mat Club" },
-  "athleteB": { "displayName": "Jordan Hale", "externalId": "SYN-ATH-002", "clubName": "Eastfolk WC" },
+  "athleteA": {
+    "displayName": "Alex Rivera",
+    "externalId": "SYN-ATH-001",
+    "clubName": "North Mat Club",
+    "identityKey": "synthetic-usaw-results::athlete::SYN-ATH-001"
+  },
+  "athleteB": {
+    "displayName": "Jordan Hale",
+    "externalId": "SYN-ATH-002",
+    "clubName": "Eastfolk WC",
+    "identityKey": "synthetic-usaw-results::athlete::SYN-ATH-002"
+  },
   "winnerName": "Alex Rivera",
+  "winnerExternalId": "SYN-ATH-001",
+  "winnerIdentityKey": "synthetic-usaw-results::athlete::SYN-ATH-001",
+  "outcome": "win",
   "method": "decision",
-  "resultAvailableAt": null
+  "sourceUrl": "http://127.0.0.1/canonical/results",
+  "resultAvailableAt": null,
+  "retrievedAt": "2026-01-12T10:00:00.000Z",
+  "importRunId": "run-canonical-1",
+  "rawPayload": {
+    "externalBoutId": "SYN-CAN-001",
+    "winnerName": "Alex Rivera",
+    "winnerExternalId": "SYN-ATH-001",
+    "weightClass": "106 lb"
+  },
+  "contentHash": "<sha256 канонических значений>"
 }
 ```
+
+На Validated-записи также сохраняются RAW-компаньоны Normalized (`disciplineRaw`, `ageDivisionRaw`, `methodRaw`, `outcomeRaw`) и исходный `raw`. Они нужны для аудита и не заменяют канонические поля.
